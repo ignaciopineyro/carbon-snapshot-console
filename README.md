@@ -1,6 +1,6 @@
 # Carbon Snapshot Console
 
-Una aplicación Django REST API para el seguimiento y cálculo de la huella de carbono de operaciones empresariales, con sistema de autenticación JWT, APIs diferenciadas para usuarios internos/públicos y **backoffice web completo**.
+Una aplicación Django REST API para el seguimiento y cálculo de la huella de carbono de operaciones, con sistema de autenticación JWT, APIs diferenciadas para usuarios internos/públicos y backoffice web completo.
 
 ## Características Principales
 
@@ -44,8 +44,6 @@ python manage.py migrate
 # Crear datos de prueba (usuarios y operaciones)
 python manage.py seed_data
 ```
-
-> **Nota**: Si obtienes un error sobre `logs/django.log`, el directorio de logs se creará automáticamente. Si persiste el error, crea manualmente: `mkdir -p logs`
 
 ### 3. Ejecutar la aplicación
 
@@ -230,83 +228,19 @@ carbon_snapshot/
 # Ejecutar todos los tests
 pytest
 
-# Tests específicos
-pytest tests/test_operations.py
-pytest tests/test_auth.py
-
 # Tests por categoría
 pytest tests/unit/          # Tests unitarios (27 tests)
 pytest tests/integration/   # Tests de integración (8 tests)
 
-# Tests en modo verbose
-pytest -v
-
-# Tests con salida corta en caso de fallo
-pytest --tb=short
-```
-
-### Estado Actual de Tests ✅
-
-- **35/35 tests PASSING (100%)**
-- **Tests Unitarios**: 27 tests de `OperationService` con cobertura completa
-- **Tests de Integración**: 8 tests end-to-end con base de datos real
-- **Configuración**: Tests usando `@pytest.mark.django_db` para acceso a BD
-- **Fixtures**: `conftest.py` con datos de prueba para operaciones
-
-## Configuración Adicional
-
-### Variables de Entorno
-
-Crear un archivo `.env` (opcional):
-
-```env
-SECRET_KEY=tu-secret-key-aqui
-DEBUG=True
-DATABASE_URL=sqlite:///db.sqlite3
-```
-
-### Configuración JWT
-
-Los tokens JWT tienen una duración predeterminada de:
-- **Access Token:** 5 minutos
-- **Refresh Token:** 1 día
-
-## 🎯 Estado del Proyecto
-
-### ✅ **Funcionalidades Completadas**
-
-- ✅ **Modelo de Datos**: User (interno/público) y Operation con UUID
-- ✅ **API Interna JWT**: CRUD completo de operaciones para usuarios internos
-- ✅ **API Pública JWT**: Crear y listar operaciones para usuarios públicos  
-- ✅ **Autenticación**: JWT con separación de permisos por tipo de usuario
-- ✅ **Backoffice HTML**: Dashboard web completo con autenticación JWT
-- ✅ **Cálculo de Carbono**: Sistema local con factores por tipo de operación
-- ✅ **Seed Data**: Management command para crear usuarios y operaciones de prueba
-- ✅ **Testing**: Suite de tests con pytest
-- ✅ **Seguridad**: Permisos diferenciados entre usuarios internos/públicos
 
 ### 📋 **TODOs Pendientes**
 
 - [ ] **📧 Email de Confirmación** 
-  - **Descripción**: Envío automático de email cuando usuario público crea operación
-  - **Endpoint**: POST `/public/operations/` debe enviar email a `user_email`
-  - **Contenido**: operation_id, type, amount, carbon_score
-  - **Backend**: Django email (consola o SMTP)
-  - **Estimación**: 45 minutos
-  - **Archivos**: `core/services/email_service.py`, `public_api/views.py`, `settings.py`
+  - Envío automático de email cuando usuario público crea operación
 
 - [ ] **📄 PDF de Comprobantes**
-  - **Descripción**: Generar PDF descargable por operación
-  - **Endpoint**: GET `/operations/<id>/receipt/` 
-  - **Contenido**: Logo, operation_id, type, amount, carbon_score, user_email, fecha
-  - **Librería**: ReportLab o WeasyPrint
-  - **Estimación**: 60 minutos
-  - **Archivos**: `core/services/pdf_service.py`, URL endpoint, template
+  - Generar PDF descargable por operación
 
 - [ ] **🌐 API Externa para Cálculo de Carbono**
-  - **Descripción**: Integración con Climatiq API o Carbon Interface
-  - **Funcionalidad**: Cálculo real vs fórmula local actual
-  - **Fallback**: Mantener cálculo local si API falla
-  - **Variables**: API key en `.env`
-  - **Estimación**: 90 minutos
-  - **Archivos**: `core/services/carbon_calculator.py`, `settings.py`
+  - Integración con Climatiq API o Carbon Interface
+
