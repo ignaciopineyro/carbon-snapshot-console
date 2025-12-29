@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operación {{ operation.operation_id|slice:":8" }} - Carbon Snapshot Console</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            opacity: 0.9;
+            margin: 5px 0 0 0;
+        }
+        
+        .breadcrumb {
+            margin: 20px 0;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .breadcrumb a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        
+        .operation-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .card-header {
+            background: #34495e;
+            color: white;
+            padding: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .card-content {
+            padding: 30px;
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .detail-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .detail-section h3 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+            font-size: 1.2em;
+        }
+        
+        .detail-item {
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+            min-width: 120px;
+        }
+        
+        .detail-value {
+            font-weight: normal;
+            color: #333;
+            text-align: right;
+        }
+        
+        .operation-id-full {
+            font-family: monospace;
+            background: #ecf0f1;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            word-break: break-all;
+        }
+        
+        .operation-type {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        
+        .type-transport { background: #e8f4fd; color: #2980b9; }
+        .type-energy { background: #fff3cd; color: #856404; }
+        .type-manufacturing { background: #f8d7da; color: #721c24; }
+        .type-agriculture { background: #d4edda; color: #155724; }
+        .type-waste { background: #d1ecf1; color: #0c5460; }
+        .type-flying { background: #e2e3e5; color: #383d41; }
+        .type-driving { background: #ffeaa7; color: #2d3436; }
+        .type-electricity { background: #fd79a8; color: #2d3436; }
+        .type-unknown_activity { background: #ddd; color: #666; }
+        
+        .carbon-highlight {
+            font-size: 2em;
+            font-weight: bold;
+            color: #e74c3c;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff5f5, #ffeaa7);
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .carbon-unit {
+            font-size: 0.6em;
+            color: #666;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 500;
+            text-align: center;
+            min-width: 150px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-disabled {
+            background: #bdc3c7;
+            color: #666;
+            cursor: not-allowed;
+        }
+        
+        .btn:hover:not(.btn-disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .metadata {
+            background: #f1f2f6;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .metadata h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+        
+        .metadata ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>🌱 Carbon Snapshot Console</h1>
+            <p class="subtitle">Backoffice - Detalle de Operación</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="/dashboard/operations/?token={{ token }}">← Volver al Dashboard</a>
+        </div>
+        
+        <!-- Tarjeta Principal de la Operación -->
+        <div class="operation-card">
+            <div class="card-header">
+                📊 Operación: {{ operation.operation_id|slice:":8" }}...{{ operation.operation_id|slice:"-4:" }}
+            </div>
+            
+            <div class="card-content">
+                <!-- Huella de Carbono Destacada -->
+                <div class="carbon-highlight">
+                    🌿 {{ operation.carbon_score|floatformat:2 }} <span class="carbon-unit">kg CO₂</span>
+                </div>
+                
+                <!-- Detalles en Grid -->
+                <div class="detail-grid">
+                    <!-- Información Básica -->
+                    <div class="detail-section">
+                        <h3>📋 Información Básica</h3>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label">ID Completo:</span>
+                            <span class="detail-value">
+                                <div class="operation-id-full">{{ operation.operation_id }}</div>
+                            </span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label">Tipo:</span>
+                            <span class="detail-value">
+                                <span class="operation-type type-{{ operation.type }}">
+                                    {{ operation.type|title }}
+                                </span>
+                            </span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label">Cantidad:</span>
+                            <span class="detail-value">{{ operation.amount }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Información del Usuario y Fechas -->
+                    <div class="detail-section">
+                        <h3>👤 Usuario y Fechas</h3>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label">Email Usuario:</span>
+                            <span class="detail-value">
+                                {% if operation.user_email %}
+                                    <strong>{{ operation.user_email }}</strong>
+                                {% else %}
+                                    <em style="color: #666;">No especificado</em>
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label">Fecha Creación:</span>
+                            <span class="detail-value">
+                                <strong>{{ operation.created_at|date:"d/m/Y" }}</strong><br>
+                                <small>{{ operation.created_at|time:"H:i:s" }}</small>
+                            </span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label">ID Interno:</span>
+                            <span class="detail-value">#{{ operation.id }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botones de Acción -->
+                <div class="action-buttons">
+                    <a href="/dashboard/operations/?token={{ token }}" class="btn btn-secondary">
+                        📋 Volver al Listado
+                    </a>
+                    
+                    <!-- Placeholder para PDF -->
+                    <span class="btn btn-disabled">
+                        📄 Descargar PDF (Próximamente)
+                    </span>
+                    
+                    <!-- Link a API JSON -->
+                    <a href="/api/operations/{{ operation.id }}/" target="_blank" class="btn btn-primary">
+                        🔗 Ver JSON (API)
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Metadata Técnica -->
+        <div class="metadata">
+            <h4>🔧 Información Técnica</h4>
+            <ul>
+                <li>Esta operación fue creada {% if operation.user_email %}por usuario público{% else %}por usuario interno{% endif %}</li>
+                <li>El cálculo de huella de carbono se realizó automáticamente</li>
+                <li>ID de base de datos: {{ operation.id }}</li>
+                <li>Fecha de creación completa: {{ operation.created_at|date:"c" }}</li>
+            </ul>
+        </div>
+        
+        <!-- Enlaces útiles -->
+        <div style="margin: 30px 0; padding: 20px; background: #e8f6f3; border-radius: 8px;">
+            <h3>🔗 Enlaces Relacionados</h3>
+            <ul>
+                <li><a href="/dashboard/operations/?token={{ token }}">Dashboard Principal</a></li>
+                <li><a href="/api/operations/">API Interna - Todas las operaciones</a></li>
+                <li><a href="/api/operations/{{ operation.id }}/">API - Esta operación específica</a></li>
+                {% if operation.user_email %}
+                <li><strong>Operación de usuario público:</strong> {{ operation.user_email }}</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

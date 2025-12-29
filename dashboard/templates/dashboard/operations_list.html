@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operaciones - Carbon Snapshot Console</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            opacity: 0.9;
+            margin: 5px 0 0 0;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #3498db;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .operations-table {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        
+        .table-header {
+            background: #34495e;
+            color: white;
+            padding: 15px 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .operation-id {
+            font-family: monospace;
+            background: #ecf0f1;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        
+        .operation-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+        
+        .type-transport { background: #e8f4fd; color: #2980b9; }
+        .type-energy { background: #fff3cd; color: #856404; }
+        .type-manufacturing { background: #f8d7da; color: #721c24; }
+        .type-agriculture { background: #d4edda; color: #155724; }
+        .type-waste { background: #d1ecf1; color: #0c5460; }
+        .type-flying { background: #e2e3e5; color: #383d41; }
+        .type-driving { background: #ffeaa7; color: #2d3436; }
+        .type-electricity { background: #fd79a8; color: #2d3436; }
+        .type-unknown_activity { background: #ddd; color: #666; }
+        
+        .carbon-score {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 6px 12px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.9em;
+            margin: 0 2px;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.8;
+        }
+        
+        .no-operations {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .type-stats {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .type-stats h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        .type-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .type-stat-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>🌱 Carbon Snapshot Console</h1>
+            <p class="subtitle">Backoffice - Dashboard de Operaciones</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Estadísticas Generales -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_operations }}</div>
+                <div class="stat-label">Total Operaciones</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ total_carbon }}</div>
+                <div class="stat-label">kg CO₂ Total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ type_stats|length }}</div>
+                <div class="stat-label">Tipos de Actividades</div>
+            </div>
+        </div>
+        
+        <!-- Estadísticas por Tipo -->
+        {% if type_stats %}
+        <div class="type-stats">
+            <h3>Estadísticas por Tipo de Actividad</h3>
+            <div class="type-stats-grid">
+                {% for type, stats in type_stats.items %}
+                <div class="type-stat-item">
+                    <strong>{{ type|title }}</strong><br>
+                    {{ stats.count }} operaciones<br>
+                    {{ stats.carbon|floatformat:2 }} kg CO₂
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Tabla de Operaciones -->
+        <div class="operations-table">
+            <div class="table-header">
+                📊 Lista de Operaciones Registradas ({{ total_operations }} total)
+            </div>
+            
+            {% if operations %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Operación</th>
+                        <th>Tipo</th>
+                        <th>Cantidad</th>
+                        <th>Huella Carbono</th>
+                        <th>Usuario Email</th>
+                        <th>Fecha Creación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for operation in operations %}
+                    <tr>
+                        <td>
+                            <span class="operation-id">
+                                {{ operation.operation_id|slice:":8" }}...
+                            </span>
+                        </td>
+                        <td>
+                            <span class="operation-type type-{{ operation.type }}">
+                                {{ operation.type|title }}
+                            </span>
+                        </td>
+                        <td>{{ operation.amount }}</td>
+                        <td>
+                            <span class="carbon-score">{{ operation.carbon_score|floatformat:2 }} kg CO₂</span>
+                        </td>
+                        <td>{{ operation.user_email|default:"N/A" }}</td>
+                        <td>{{ operation.created_at|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <a href="/dashboard/operations/{{ operation.id }}/?token={{ token }}" 
+                               class="btn btn-primary">Ver Detalle</a>
+                            <!-- Placeholder para PDF cuando esté implementado -->
+                            <span class="btn" style="background:#ccc;color:#666;">PDF (Próximamente)</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="no-operations">
+                <h3>📭 No hay operaciones registradas</h3>
+                <p>Cuando se registren operaciones, aparecerán aquí.</p>
+                <p>Puedes crear operaciones usando la API:</p>
+                <pre style="text-align: left; background: #f8f9fa; padding: 15px; border-radius: 4px; margin-top: 15px;">
+POST /api/operations/
+{
+  "type": "transport",
+  "amount": 10.5
+}</pre>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Links útiles -->
+        <div style="margin: 30px 0; padding: 20px; background: #e8f6f3; border-radius: 8px;">
+            <h3>🔗 Enlaces Útiles</h3>
+            <ul>
+                <li><a href="/api/operations/">API Interna - Operaciones (JSON)</a></li>
+                <li><a href="/dashboard/operations/?token={{ token }}">Actualizar Dashboard</a></li>
+                <li><strong>Token actual:</strong> <code style="font-size: 0.8em;">{{ token|slice:":20" }}...</code></li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
