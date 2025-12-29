@@ -25,7 +25,7 @@ Una aplicación Django REST API para el seguimiento y cálculo de la huella de c
 ```bash
 # Clonar el repositorio
 git clone <repository-url>
-cd vemo-test
+cd carbon-snapshot-console
 
 # Crear y activar entorno virtual
 python -m venv venv
@@ -44,6 +44,8 @@ python manage.py migrate
 # Crear datos de prueba (usuarios y operaciones)
 python manage.py seed_data
 ```
+
+> **Nota**: Si obtienes un error sobre `logs/django.log`, el directorio de logs se creará automáticamente. Si persiste el error, crea manualmente: `mkdir -p logs`
 
 ### 3. Ejecutar la aplicación
 
