@@ -219,8 +219,7 @@ carbon_snapshot/
 - **`api`**: REST API completa para usuarios internos con JWT
 - **`public_api`**: API restringida para usuarios públicos con JWT 
 - **`dashboard`**: Interfaz web HTML con autenticación JWT para backoffice
-- **`tests`**: Tests unitarios e integración (35 tests, 100% passing)
-
+- **`tests`**: Tests unitarios e integración
 
 
 ## Testing
